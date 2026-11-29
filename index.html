@@ -149,6 +149,20 @@
   .helperToggle[aria-expanded="true"]{border-style:solid;background:#FBFCFD}
   .helperToggle[aria-expanded="true"]::after{content:'−'}
   .helper{margin-top:11px;display:flex;flex-direction:column;gap:11px}
+  .tabs{display:flex;gap:4px;background:#F2F4F7;border-radius:12px;padding:4px}
+  .tabs .tab{
+    flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:44px;padding:5px 4px;border:0;border-radius:9px;background:transparent;cursor:pointer;transition:.15s;
+  }
+  .tabs .tab span{font-size:12px;font-weight:750;color:var(--sub);letter-spacing:-.02em;white-space:nowrap}
+  .tabs .tab em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--mute);letter-spacing:-.01em;line-height:1.3}
+  .tabs .tab[aria-selected="true"]{background:#fff;box-shadow:0 1px 4px rgba(17,25,40,.09)}
+  .tabs .tab[aria-selected="true"] span{color:var(--coral-d)}
+  .tabs .tab[aria-selected="true"] em{color:var(--coral-d);background:var(--coral-s);padding:0 5px;border-radius:5px;margin-top:1px}
+  .hpanel .mini{padding:10px 0}
+  .hpanel .mini:first-child{border-top:0}
+  .hpanel .mini input{width:86px}
+  .hpanel .hint{margin-top:9px}
   .hrow .hk{display:block;font-size:12px;font-weight:750;color:var(--ink);letter-spacing:-.02em}
   .hrow .hk em{font-style:normal;font-size:11px;font-weight:650;color:var(--mute);margin-left:4px}
   .hrow .chips{margin-top:6px}
@@ -419,35 +433,55 @@
 
         <button type="button" class="helperToggle" id="btnHelper" aria-expanded="false" aria-controls="helperBody">
           <span>내 생활비 잘 모르겠어요</span>
-          <i>3개만 눌러서 더하기</i>
+          <i>월급으로 찾기 · 3개 더하기</i>
         </button>
         <div class="helper" id="helperBody" hidden>
-          <div class="hrow">
-            <span class="hk">① 주거비 <em>월세·관리비</em></span>
-            <div class="chips hchips" data-cat="housing">
-              <button type="button" data-v="0">0원<em>본가</em></button>
-              <button type="button" data-v="50">50만</button>
-              <button type="button" data-v="80">80만</button>
-              <button type="button" data-v="100">100만</button>
-            </div>
+          <div class="tabs" id="helperTabs" role="tablist" aria-label="생활비 찾는 방법">
+            <button type="button" class="tab" data-tab="salary" role="tab" aria-selected="true"><span>월급−저축으로 찾기</span><em>제일 정확</em></button>
+            <button type="button" class="tab" data-tab="items" role="tab" aria-selected="false"><span>3항목으로 더하기</span></button>
           </div>
-          <div class="hrow">
-            <span class="hk">② 식비·생활용품</span>
-            <div class="chips hchips" data-cat="food">
-              <button type="button" data-v="40">40만</button>
-              <button type="button" data-v="60">60만</button>
-              <button type="button" data-v="90">90만</button>
+
+          <div class="hpanel" id="panelSalary">
+            <div class="mini">
+              <span>월 실수령액</span>
+              <div class="in"><input id="salary" type="text" inputmode="numeric" autocomplete="off" placeholder="280" aria-label="월 실수령액(만원)" /><em>만원</em></div>
             </div>
-          </div>
-          <div class="hrow">
-            <span class="hk">③ 통신·교통·구독·고정비</span>
-            <div class="chips hchips" data-cat="fixed">
-              <button type="button" data-v="20">20만</button>
-              <button type="button" data-v="40">40만</button>
-              <button type="button" data-v="60">60만</button>
+            <div class="mini">
+              <span>한 달 모으는 돈</span>
+              <div class="in"><input id="saving" type="text" inputmode="numeric" autocomplete="off" placeholder="80" aria-label="한 달 모으는 돈(만원)" /><em>만원</em></div>
             </div>
+            <p class="hsum" id="salarySum" hidden></p>
+            <p class="hint">월급에서 모으는 돈을 뺀 나머지가 한 달 지출이에요. 토스 소비 탭의 이번 달 지출을 그대로 적어도 돼요.</p>
           </div>
-          <p class="hsum" id="helperSum" hidden></p>
+
+          <div class="hpanel" id="panelItems" hidden>
+            <div class="hrow">
+              <span class="hk">① 주거비 <em>월세·관리비</em></span>
+              <div class="chips hchips" data-cat="housing">
+                <button type="button" data-v="0">0원<em>본가</em></button>
+                <button type="button" data-v="50">50만</button>
+                <button type="button" data-v="80">80만</button>
+                <button type="button" data-v="100">100만</button>
+              </div>
+            </div>
+            <div class="hrow">
+              <span class="hk">② 식비·생활용품</span>
+              <div class="chips hchips" data-cat="food">
+                <button type="button" data-v="40">40만</button>
+                <button type="button" data-v="60">60만</button>
+                <button type="button" data-v="90">90만</button>
+              </div>
+            </div>
+            <div class="hrow">
+              <span class="hk">③ 통신·교통·구독·고정비</span>
+              <div class="chips hchips" data-cat="fixed">
+                <button type="button" data-v="20">20만</button>
+                <button type="button" data-v="40">40만</button>
+                <button type="button" data-v="60">60만</button>
+              </div>
+            </div>
+            <p class="hsum" id="helperSum" hidden></p>
+          </div>
         </div>
       </div>
 
@@ -693,6 +727,8 @@
     260: '부부·2인은 <b>두 사람 몫을 합친</b> 어림값이에요. 혼자 계산한다면 1인 자취를 골라 주세요.'
   };
   var HELP_KEYS = ['housing', 'food', 'fixed'];
+  /* 월급 − 저축 역산: 월 실수령액·한 달 모으는 돈(만원) */
+  var salaryState = { pay: 0, save: 0 };
 
   function setCostField(v){
     state.cost = v;
@@ -742,7 +778,52 @@
     syncPresets();
     syncHelperChips();
     renderHelperSum();
+    resetSalary();
     $('presetNote').hidden = true;
+  }
+
+  /* ---------- 월급 − 저축 역산 ---------- */
+  function resetSalary(){
+    salaryState = { pay: 0, save: 0 };
+    $('salary').value = '';
+    $('saving').value = '';
+    renderSalarySum();
+  }
+
+  function renderSalarySum(){
+    var el = $('salarySum');
+    if (!salaryState.pay){ el.hidden = true; el.innerHTML = ''; return; }
+    var diff = salaryState.pay - salaryState.save;
+    el.hidden = false;
+    if (diff > 0){
+      el.innerHTML = '<span>' + fmtMan(salaryState.pay) + ' − ' + fmtMan(salaryState.save) + '</span>' +
+        '<b>' + fmtMan(diff) + '만원</b>';
+    } else {
+      el.innerHTML = '<span>모으는 돈이 월급보다 많아요</span><b>다시 확인</b>';
+    }
+  }
+
+  function applySalary(){
+    var diff = salaryState.pay - salaryState.save;
+    if (salaryState.pay > 0 && diff > 0){
+      /* 다른 방식으로 잡았던 선택은 지웁니다(한 가지 값만 남게). */
+      helperSel = { housing: null, food: null, fixed: null };
+      presetSel = -1;
+      syncPresets();
+      syncHelperChips();
+      renderHelperSum();
+      $('presetNote').hidden = true;
+      setCostField(diff);
+    }
+    renderSalarySum();
+  }
+
+  function setHelperTab(name){
+    Array.prototype.forEach.call($('helperTabs').querySelectorAll('button'), function(b){
+      b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === name));
+    });
+    $('panelSalary').hidden = name !== 'salary';
+    $('panelItems').hidden = name !== 'items';
   }
 
   function pickPreset(v){
@@ -750,6 +831,7 @@
     helperSel = { housing: null, food: null, fixed: null };
     syncHelperChips();
     renderHelperSum();
+    resetSalary();
     syncPresets();
     setCostField(v);
     var note = $('presetNote');
@@ -763,6 +845,7 @@
     presetSel = -1;
     syncPresets();
     $('presetNote').hidden = true;
+    resetSalary();
     syncHelperChips();
     var s = helperSum();
     if (s.picked) setCostField(s.total);
@@ -1226,6 +1309,30 @@
     pickHelper(row.getAttribute('data-cat'), parseNum(b.getAttribute('data-v')));
   });
 
+  /* 월급 − 저축 역산 */
+  (function(){
+    var pay = $('salary'), save = $('saving');
+    pay.addEventListener('input', function(){
+      var n = Math.min(parseNum(pay.value), 100000);
+      salaryState.pay = n;
+      pay.value = n ? comma(n) : '';
+      applySalary();
+    });
+    pay.addEventListener('blur', function(){ pay.value = salaryState.pay ? comma(salaryState.pay) : ''; });
+    save.addEventListener('input', function(){
+      var n = Math.min(parseNum(save.value), 100000);
+      salaryState.save = n;
+      save.value = n ? comma(n) : '';
+      applySalary();
+    });
+    save.addEventListener('blur', function(){ save.value = salaryState.save ? comma(salaryState.save) : ''; });
+  })();
+
+  $('helperTabs').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    setHelperTab(b.getAttribute('data-tab'));
+  });
+
   $('segCut').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
     state.cut = parseNum(b.getAttribute('data-cut'));
@@ -1298,6 +1405,8 @@
   syncPresets();
   syncHelperChips();
   renderHelperSum();
+  setHelperTab('salary');
+  renderSalarySum();
   updateCutLine();
 
   window.__QUIT__ = {
