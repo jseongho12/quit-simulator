@@ -366,6 +366,11 @@
   .est{margin:8px 0 0;padding:10px 11px;border-radius:11px;background:var(--coral-s);font-size:12px;line-height:1.6;color:#8A3A17;font-weight:400}
   .est b{font-weight:700}
   .est.off{background:#F7F8FA;color:var(--sub)}
+  .exCommon{margin:2px 0 6px;padding:10px 12px;border-radius:13px;background:#F7F8FA}
+  .exLead{margin:0 0 2px;font-size:11.5px;font-weight:400;color:var(--sub);line-height:1.5}
+  .exCommon .mini{padding:6px 0}
+  .exCommon .est{margin-top:6px}
+  .mini input.bad{box-shadow:0 0 0 1.5px #C2410C inset}
   .refTag{display:inline-block;font-size:10px;font-weight:700;color:#8A4B00;background:#FFF1DC;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:1px}
   .extraSum{margin:12px 0 0;padding:12px 13px;border-radius:13px;background:var(--navy);color:#fff}
   .extraSum .lb{font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
@@ -433,7 +438,7 @@
   }
 </style>
 </head>
-<body data-version="v4">
+<body data-version="v4.1">
 <div class="phone">
 
   <header class="topbar">
@@ -497,7 +502,7 @@
           <span id="detailBadgeTxt">항목별 합계로 넣었어요</span>
           <button type="button" id="btnDetailAgain">다시 보기</button>
         </div>
-        <p class="hint" id="costHint">카드값·세금·갑작스러운 지출은 빼고, 매달 반복되는 돈만 넣어 주세요.</p>
+        <p class="hint" id="costHint">일시불·할부 등 변동 큰 지출은 빼고, 매달 반복되는 돈만 넣어 주세요.</p>
       </div>
     </section>
 
@@ -726,6 +731,7 @@
         <div class="scale"><span>그대로</span><span>절반까지</span></div>
         <p class="cutline" id="cutLine"></p>
         <p class="hint" id="cutHint"></p>
+        <p class="hint" id="detailEdit" hidden><button type="button" class="inlineBtn" id="btnEditDetail">항목 수정하기</button></p>
 
         <div class="cmp">
           <div>
@@ -752,19 +758,23 @@
         </div>
 
         <div class="extraBody" id="extraFields" hidden>
+          <div class="exCommon" id="exCommon">
+            <p class="exLead">퇴직금·실업급여를 어림하려면 두 값을 넣어 주세요.</p>
+            <div class="mini">
+              <span>퇴사 전 월급(세전)</span>
+              <div class="in"><input type="text" id="wage" inputmode="decimal" placeholder="예: 300" aria-label="퇴사 전 월급 세전(만원)" aria-describedby="exCommonHint" /><em>만원</em></div>
+            </div>
+            <div class="mini">
+              <span>근무 기간</span>
+              <div class="in"><input type="text" id="years" inputmode="decimal" placeholder="예: 3" aria-label="근무 기간(년)" aria-describedby="exCommonHint" /><em>년</em></div>
+            </div>
+            <p class="est" id="exCommonHint" aria-live="polite"></p>
+          </div>
           <label class="ckrow" for="ckSev">
             <input type="checkbox" id="ckSev" />
             <span class="tx">퇴직금을 받을 예정이에요<em>근속 1년 이상일 때 추정할 수 있어요</em></span>
           </label>
           <div class="exBody" id="sevBody" hidden>
-            <div class="mini">
-              <span>퇴사 전 월급(세전)</span>
-              <div class="in"><input type="text" id="wage" inputmode="decimal" value="300" aria-label="퇴사 전 월급 세전(만원)" /><em>만원</em></div>
-            </div>
-            <div class="mini">
-              <span>근무 기간</span>
-              <div class="in"><input type="text" id="years" inputmode="decimal" value="3" aria-label="근무 기간(년)" /><em>년</em></div>
-            </div>
             <p class="est" id="sevEst"></p>
           </div>
 
@@ -817,9 +827,9 @@
           <ul>
             <li>한 달은 30.44일로 계산했어요. 결과는 완전히 버틸 수 있는 기간 기준이라 나머지 일수는 내림이에요.</li>
             <li>지출을 줄이면 <b>집세·통신·실비처럼 고정으로 나가는 돈은 그대로 두고</b>, 식비·커피·배달·구독 같은 조절 가능한 지출만 줄여요. 생활비를 한 금액으로만 넣었다면 그 금액 전체에 적용돼요.</li>
-            <li>퇴직금은 ‘월급 × 근무 연수’로, 실업급여는 ‘월급의 60% × 지급일수’로 어림한 참고값이에요. 실제 수령 여부와 금액은 고용센터에서 확인해 주세요.</li>
+            <li>퇴직금은 ‘세전 월급 × 근무 연수’로, 실업급여는 ‘(세전 월급 ÷ 30) × 60% × 지급일수(1일 66,000원 상한)’로 어림한 참고값이에요. 실제 수령 여부와 금액은 고용센터에서 확인해 주세요.</li>
             <li>자발적 퇴사는 원칙적으로 구직급여 수급 대상이 아니에요. 회사 사정으로 그만두는 경우에만 참고값을 더해요.</li>
-            <li>세금·카드값·갑작스러운 지출은 반영하지 않았어요.</li>
+            <li>입력하지 않은 세금·부채 상환·비정기 지출은 반영되지 않았어요.</li>
             <li>그래서 실제로 생활할 수 있는 기간은 이 결과와 다를 수 있어요.</li>
           </ul>
         </div>
@@ -869,13 +879,16 @@
   var MAX_CASH_MAN = 100000;   /* 10억원 */
   var MAX_COST_MAN = 10000;    /* 1억원 */
   var CUT_MAX = 50;
+  var MIN_COST_WON = 100000;   /* 한 달 생활비 하한(10만원) */
+  var UNEMP_DAY_CAP = 66000;   /* 구직급여 1일 상한액 기준 */
 
   var state = {
     cashWon: null,             /* 미입력이면 null */
     monthlyWon: null,          /* 직접 입력한 한 달 생활비(원) */
     mode: 'manual',            /* 'manual' | 'detail' */
     cut: 0,
-    extra: { on: false, sev: false, unemp: false, eligible: false, wageWon: 3000000, years: '3' }
+    /* extra: 월급·근무 기간 기본값 없음. 사용자가 넣은 값만으로 계산한다(숨은 300만·3년 금지). */
+    extra: { on: false, sev: false, unemp: false, eligible: false, wageWon: null, years: null }
   };
 
   /* 항목별 입력값(원). null = 아직 고르지 않음, 0 = 없음 */
@@ -890,6 +903,7 @@
   var cardURL = '';
   var step = 's1';
   var detailReturn = 's2';   /* 항목별 화면에서 돌아갈 곳: s2 또는 결과(s4) */
+  var detailSnapshot = null; /* 항목별 화면에 들어올 때의 상태. 뒤로 가면(취소) 이 값으로 되돌린다. */
 
   function $(id){ return document.getElementById(id); }
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
@@ -898,21 +912,34 @@
   function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   /* 만원 단위로 적은 문자열을 원 단위로 바꾼다.
-     "1.5" → 15,000원 / "-100" 거부 / "1e3" 거부 / 빈칸은 미입력(null)과 구분. */
+     "1.5" → 15,000원 / "1,000" → 1,000만원.
+     "1,2"·"1 2"·"1,00" 같은 어긋난 쉼표·공백은 거부한다(120만원으로 읽지 않는다).
+     "0.00001"처럼 원 단위로 0원이 되는 값과 음수·지수·문자는 거부. 빈칸은 미입력과 구분. */
   function parseMoney(raw, maxMan){
     var s = String(raw == null ? '' : raw).trim();
     if (s === '') return { ok:false, empty:true, reason:'금액을 넣어 주세요' };
     if (/[－−\-]/.test(s)) return { ok:false, reason:'0보다 큰 금액만 넣을 수 있어요' };
     if (/[eE]/.test(s)) return { ok:false, reason:'지수 표기는 쓸 수 없어요' };
     if (/[^0-9.,\s]/.test(s)) return { ok:false, reason:'숫자만 넣어 주세요' };
-    s = s.replace(/[\s,]/g, '');
-    if (s === '' || s === '.') return { ok:false, reason:'금액을 넣어 주세요' };
-    if (!/^\d*\.?\d*$/.test(s)) return { ok:false, reason:'숫자 형식을 확인해 주세요' };
-    var man = parseFloat(s);
-    if (!isFinite(man)) return { ok:false, reason:'숫자 형식을 확인해 주세요' };
-    if (man <= 0) return { ok:false, reason:'0보다 큰 금액을 넣어 주세요' };
+    /* 숫자 형식: 1.5 / 1,000 / 1,000.5 까지. 쉼표 위치가 틀리면 통째로 거부 */
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,4})?$/.test(s)) return { ok:false, reason:'숫자 형식을 확인해 주세요' };
+    var man = Number(s.replace(/,/g, ''));
+    if (!isFinite(man) || man <= 0) return { ok:false, reason:'0보다 큰 금액을 넣어 주세요' };
     if (maxMan && man > maxMan) return { ok:false, reason:'최대 ' + comma(maxMan) + '만원까지 넣을 수 있어요' };
-    return { ok:true, man:man, won:Math.round(man * 10000) };
+    var won = Math.round(man * 10000);
+    if (!isFinite(won) || won < 1) return { ok:false, reason:'0원보다 큰 금액을 넣어 주세요' };
+    return { ok:true, man:man, won:won };
+  }
+
+  /* 근무 기간(년): 숫자와 소수점만, 소수 둘째 자리까지. "3abc5"는 35년이 아니라 거부. */
+  function parseYears(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if (s === '') return { ok:false, empty:true };
+    if (!/^\d{1,2}(?:\.\d{1,2})?$/.test(s)) return { ok:false, reason:'숫자로 넣어 주세요' };
+    var n = parseFloat(s);
+    if (!isFinite(n) || n <= 0) return { ok:false, reason:'1년 이상으로 넣어 주세요' };
+    if (n > 60) return { ok:false, reason:'최대 60년까지 넣을 수 있어요' };
+    return { ok:true, v:n };
   }
 
   function wonText(w){
@@ -927,7 +954,7 @@
   function manNum(won){ return Math.round((won || 0) / 10000 * 100) / 100; }
   function manText(won){
     var v = (won || 0) / 10000;
-    var r = Math.round(v * 100) / 100;
+    var r = Math.round(v * 10000) / 10000;   /* 원 단위까지 유지: 1,234원이 1,200원으로 깎이지 않게 */
     return (r % 1 === 0) ? comma(r) : String(r);
   }
 
@@ -936,7 +963,7 @@
     return money / (monthly / DAYS_IN_MONTH);
   }
 
-  /* 개월·일 표시: 나머지는 내림(완전히 버틸 수 있는 기간) */
+  /* 개월·일 표시: 나머지는 내림(완전히 버틸 수 있는 기간). 12개월부터는 년 단위로 보여 준다(365.2일 → 1년). */
   function dur(days){
     if (!isFinite(days) || days < 0) days = 0;
     var m = Math.floor(days / DAYS_IN_MONTH);
@@ -945,10 +972,13 @@
     var text, y = 0, ym = 0, isYears = false;
     if (m <= 0){
       text = Math.floor(days) + '일';
-    } else if (m >= 100){
+    } else if (m >= 12 || (m === 11 && d === 30)){
+      /* 남은 30일까지 붙어 11개월 30일로 보이면 1년으로 넘긴다(365.2일 → 1년) */
       isYears = true;
+      if (m === 11 && d === 30) m = 12;
       y = Math.floor(m / 12);
       ym = m % 12;
+      d = 0;
       text = y + '년' + (ym > 0 ? ' ' + ym + '개월' : '');
     } else {
       text = m + '개월' + (d > 0 ? ' ' + d + '일' : '');
@@ -990,14 +1020,18 @@
 
   function extraParts(){
     var e = state.extra;
-    var years = parseFloat(e.years) || 0;
-    var sev = 0, unemp = 0, days = 0;
-    if (e.on && e.sev && years >= 1) sev = Math.round((e.wageWon || 0) * years);
-    if (e.on && e.unemp && e.eligible && years >= 1){
+    var years = (typeof e.years === 'number' && e.years > 0) ? e.years : 0;
+    var wage = e.wageWon || 0;
+    var ready = (wage > 0 && years >= 1);   /* 월급·근무 기간을 직접 넣어야 계산 */
+    var sev = 0, unemp = 0, days = 0, capped = false, daily = 0;
+    if (e.on && ready && e.sev) sev = Math.round(wage * years);
+    if (e.on && ready && e.unemp && e.eligible){
       days = years < 3 ? 150 : years < 5 ? 180 : years < 10 ? 210 : 240;
-      unemp = Math.round((e.wageWon || 0) * 0.6 * days / 30);
+      daily = wage * 0.6 / 30;                      /* 하루치 = 월급 × 60% ÷ 30 */
+      capped = daily > UNEMP_DAY_CAP;               /* 법정 1일 상한액 적용 */
+      unemp = Math.round(Math.min(daily, UNEMP_DAY_CAP) * days);
     }
-    return { sev:sev, unemp:unemp, days:days, sum:sev + unemp };
+    return { sev:sev, unemp:unemp, days:days, sum:sev + unemp, ready:ready, capped:capped };
   }
 
   function calc(){
@@ -1039,7 +1073,8 @@
     step = id;
     each(document.querySelectorAll('.screen'), function(s){ s.classList.toggle('on', s.id === id); });
     var info = STEP_INFO[id] || STEP_INFO.s1;
-    $('btnBack').hidden = !info.back;
+    var back = (id === 's2d') ? (detailReturn === 's4' ? 's4' : 's2') : info.back;
+    $('btnBack').hidden = !back;
     each($('prog').children, function(el, i){ el.classList.toggle('on', i < info.n); });
     $('stepTxt').textContent = id === 's4' ? '결과' : info.n + ' / 3';
     $('ctaBar').style.display = (id === 's4') ? 'none' : '';
@@ -1070,9 +1105,51 @@
     return res;
   }
 
+  /* ---------- 항목별 화면: 들어올 때 복사본으로 들어가고, 뒤로 가면 취소된다 ---------- */
+  function cloneChk(){
+    var subs = {}, k;
+    for (k in chk.subs){ subs[k] = chk.subs[k]; }
+    return {
+      rentWon:chk.rentWon, phoneWon:chk.phoneWon, coverWon:chk.coverWon, foodWon:chk.foodWon,
+      subs:subs, subsNone:chk.subsNone, custom:chk.custom.slice(),
+      coffeeUnit:chk.coffeeUnit, coffeeN:chk.coffeeN, delivUnit:chk.delivUnit, delivN:chk.delivN
+    };
+  }
+  function applyChk(src){
+    var subs = {}, k;
+    for (k in (src.subs || {})){ subs[k] = src.subs[k]; }
+    chk.rentWon = src.rentWon; chk.phoneWon = src.phoneWon; chk.coverWon = src.coverWon; chk.foodWon = src.foodWon;
+    chk.subs = subs; chk.subsNone = !!src.subsNone; chk.custom = (src.custom || []).slice();
+    chk.coffeeUnit = src.coffeeUnit; chk.coffeeN = src.coffeeN;
+    chk.delivUnit = src.delivUnit; chk.delivN = src.delivN;
+  }
+  function enterDetail(from){
+    detailReturn = from;
+    detailSnapshot = { chk:cloneChk(), mode:state.mode, monthlyWon:state.monthlyWon };
+    $('ckWarn').hidden = true;
+    show('s2d');
+  }
+  function cancelDetail(){
+    var back = detailReturn;
+    if (detailSnapshot){
+      applyChk(detailSnapshot.chk);
+      state.mode = detailSnapshot.mode;
+      state.monthlyWon = detailSnapshot.monthlyWon;
+      detailSnapshot = null;
+    }
+    detailReturn = 's2';
+    renderCustomSubs();
+    refreshDetail();
+    if (back === 's4'){ renderResult(); show('s4'); }
+    else { show('s2'); }
+  }
+
   /* ---------- 2단계 ---------- */
   function readCost(){
     var el = $('cost'), res = parseMoney(el.value, MAX_COST_MAN), pv = $('costPrev');
+    if (res.ok && res.won < MIN_COST_WON){
+      res = { ok:false, reason:'한 달 생활비는 10만원 이상으로 넣어 주세요' };
+    }
     if (res.ok){
       state.monthlyWon = res.won;
       state.mode = 'manual';
@@ -1241,7 +1318,7 @@
     if (chk.foodWon === null) errs.push('밥·장보기·교통을 넣어 주세요.');
     else if (chk.foodWon <= 0) errs.push('밥·장보기·교통은 0원이 될 수 없어요. 금액을 넣어 주세요.');
     var total = detailParts().total;
-    if (total > 0 && total < 100000) errs.push('한 달 생활비가 10만원보다 작아요. 금액을 다시 확인해 주세요.');
+    if (total > 0 && total < MIN_COST_WON) errs.push('한 달 생활비가 10만원보다 작아요. 금액을 다시 확인해 주세요.');
     return errs;
   }
 
@@ -1322,7 +1399,7 @@
     }
     hint.innerHTML = hintTxt;
     var dbr = $('btnDetailFromResult');
-    if (dbr) dbr.addEventListener('click', function(){ detailReturn = 's4'; show('s2d'); });
+    if (dbr) dbr.addEventListener('click', function(){ enterDetail('s4'); });
 
     /* 비교 막대: 일수 기준으로 폭을 직접 계산 */
     var maxD = Math.max(r.baseDays, r.days, 1);
@@ -1360,7 +1437,10 @@
     }
 
     /* 퇴직금·실업급여 */
-    renderExtra(r);
+    renderExtra();
+
+    /* 상세 모드 결과에서는 항목 수정 링크를 노출 */
+    $('detailEdit').hidden = state.mode !== 'detail';
 
     /* 타일 */
     $('tileCost').textContent = wonText(r.monthly);
@@ -1382,8 +1462,11 @@
     $('baseline').textContent = '월 생활비 ' + wonText(r.monthly) + ' · 한 달 30.44일 기준';
   }
 
-  function renderExtra(r){
+  /* 추가 수령액 영역: 항상 지금 상태로 다시 계산한 값만 보여 준다(오래된 합계 방지). */
+  function renderExtra(){
     var e = state.extra;
+    var r = calc();
+    var ex = r.extra;
     $('swExtra').setAttribute('aria-checked', String(e.on));
     $('extraFields').hidden = !e.on;
     $('ckSev').checked = e.sev;
@@ -1392,38 +1475,51 @@
     $('sevBody').hidden = !e.sev;
     $('unempBody').hidden = !e.unemp;
 
-    var years = parseFloat(e.years) || 0;
-    var wageMan = e.wageWon / 10000;
+    var years = (typeof e.years === 'number' && e.years > 0) ? e.years : 0;
+    var hasWage = !!(e.wageWon > 0);
+
+    /* 공용 입력 안내: 넣기 전에는 임의 금액으로 어림하지 않는다는 것을 알린다 */
+    var hint = $('exCommonHint');
+    if (!hasWage){
+      hint.className = 'est off';
+      hint.innerHTML = '퇴사 전 월급(세전)을 넣어 주세요. 넣기 전에는 참고 수령액을 더하지 않아요.';
+    } else if (years < 1){
+      hint.className = 'est off';
+      hint.innerHTML = '근무 기간을 1년 이상으로 넣어 주세요. 1년 미만이면 이 계산에서는 더하지 않아요.';
+    } else {
+      hint.className = 'est';
+      hint.innerHTML = '세전 월급 <b>' + comma(e.wageWon / 10000) + '만원</b> · 근무 기간 <b>' + years + '년</b> 기준으로 어림해요.';
+    }
 
     if (e.sev){
-      var sev = extraParts().sev;
       $('sevEst').className = 'est';
-      $('sevEst').innerHTML = years >= 1
-        ? '예상 퇴직금 약 <b>' + wonText(sev) + '</b> <span class="refTag">참고용</span><br>세전 월급 ' + comma(wageMan) + '만원 × ' + years + '년으로 어림했어요.'
-        : '근무 기간이 1년 미만이면 퇴직금이 없어요.';
+      $('sevEst').innerHTML = ex.ready
+        ? '예상 퇴직금 약 <b>' + wonText(ex.sev) + '</b> <span class="refTag">참고용</span><br>세전 월급 ' + comma(e.wageWon / 10000) + '만원 × ' + years + '년으로 어림했어요.'
+        : '월급과 근무 기간(1년 이상)을 넣으면 퇴직금을 어림해 볼 수 있어요.';
     }
     if (e.unemp){
-      var ex = extraParts();
       if (!e.eligible){
         $('unempEst').className = 'est off';
         $('unempEst').innerHTML = '자발적 퇴사는 원칙적으로 구직급여 수급 대상이 아니에요.<br>회사 사정으로 그만두는 경우에만 위 조건을 체크해 주세요.';
-      } else if (years >= 1){
+      } else if (ex.ready){
         $('unempEst').className = 'est';
         $('unempEst').innerHTML = '예상 실업급여 약 <b>' + wonText(ex.unemp) + '</b> <span class="refTag">참고용</span><br>' +
-          '월급의 60% × ' + ex.days + '일로 어림했어요. 실제 지급액과 시점은 다를 수 있어요.';
+          '(세전 월급 ÷ 30) × 60% × ' + ex.days + '일 (1일 상한 적용)' +
+          (ex.capped ? '<br>1일 66,000원 상한에 걸려 계산했어요.' : '') +
+          '<br>실제 지급액과 시점은 다를 수 있어요.';
       } else {
         $('unempEst').className = 'est off';
-        $('unempEst').innerHTML = '근무 기간이 1년 미만이면 이 계산에서는 더하지 않아요.';
+        $('unempEst').innerHTML = '월급과 근무 기간(1년 이상)을 넣으면 실업급여를 어림해 볼 수 있어요.';
       }
     }
 
-    var sum = r.extra.sum;
+    var sum = ex.sum;
     if (e.on && sum > 0){
       $('extraSum').hidden = false;
       $('extraSumV').innerHTML = '약 <b>' + dur(r.totalDays).text + '</b>';
     } else if (e.on){
       $('extraSum').hidden = false;
-      $('extraSumV').innerHTML = '아직 더할 금액이 없어요';
+      $('extraSumV').innerHTML = ex.ready ? '아직 더할 금액이 없어요' : '월급과 근무 기간을 넣어 주세요';
     } else {
       $('extraSum').hidden = true;
     }
@@ -1434,7 +1530,7 @@
     var r = last || calc();
     var lines = [];
     lines.push('현재 보유 현금 기준으로 약 ' + dur(r.days).text + ' 생활할 수 있을 것으로 예상돼요.');
-    if (state.cut > 0) lines.push('생활비 지출을 ' + state.cut + '% 줄인 경우예요.');
+    if (state.cut > 0) lines.push((state.mode === 'detail' ? '조절 가능한 지출을 ' : '생활비 지출을 ') + state.cut + '% 줄인 경우예요.');
     lines.push('입력 조건에 따른 단순 참고용 계산이고, 실제 퇴사 가능 여부를 판단하지 않아요.');
     lines.push(LINK ? '나 퇴사해도 될까? → ' + LINK : '나 퇴사해도 될까?');
     return lines.join('\n');
@@ -1704,8 +1800,9 @@
   $('cost').addEventListener('keydown', function(ev){
     if (ev.key === 'Enter'){ ev.preventDefault(); next(); }
   });
-  $('btnDetail').addEventListener('click', function(){ detailReturn = 's2'; show('s2d'); });
-  $('btnDetailAgain').addEventListener('click', function(){ detailReturn = 's2'; show('s2d'); });
+  $('btnDetail').addEventListener('click', function(){ enterDetail('s2'); });
+  $('btnDetailAgain').addEventListener('click', function(){ enterDetail('s2'); });
+  $('btnEditDetail').addEventListener('click', function(){ enterDetail('s4'); });
 
   /* 항목별: 행 열기/닫기 + 칩 + 직접 입력 */
   $('ckList').addEventListener('click', function(e){
@@ -1795,46 +1892,46 @@
     });
   });
 
-  /* 퇴직금·실업급여 */
+  /* 퇴직금·실업급여: 어떤 변경이든 현재 상태로 결과를 다시 계산한다(오래된 last 사용 금지) */
   $('swExtra').addEventListener('click', function(){
     state.extra.on = !state.extra.on;
-    renderExtra(last || calc());
+    renderResult();
   });
   $('ckSev').addEventListener('change', function(){
     state.extra.sev = this.checked;
-    renderExtra(last || calc());
-    if (last) renderResult();
+    renderResult();
   });
   $('ckUnemp').addEventListener('change', function(){
     state.extra.unemp = this.checked;
-    renderExtra(last || calc());
-    if (last) renderResult();
+    renderResult();
   });
   $('ckEligible').addEventListener('change', function(){
     state.extra.eligible = this.checked;
-    if (last) renderResult();
-    else renderExtra(calc());
+    renderResult();
   });
   $('wage').addEventListener('input', function(){
     var res = parseMoney(this.value, 100000);
-    state.extra.wageWon = res.ok ? res.won : 0;
-    if (last) renderResult(); else renderExtra(calc());
+    this.classList.toggle('bad', !res.ok && !res.empty);
+    state.extra.wageWon = res.ok ? res.won : null;
+    renderResult();
   });
   $('wage').addEventListener('blur', function(){
-    if (state.extra.wageWon > 0) this.value = manText(state.extra.wageWon);
+    this.classList.remove('bad');
+    this.value = (state.extra.wageWon > 0) ? manText(state.extra.wageWon) : '';
+    renderResult();
   });
   $('years').addEventListener('input', function(){
-    var raw = String(this.value).replace(/[^0-9.]/g, '');
-    if (/[eE-]/.test(this.value)) raw = '';
-    var n = parseFloat(raw);
-    if (!isFinite(n) || n < 0) n = 0;
-    if (n > 60) n = 60;
-    state.extra.years = raw === '' ? '' : String(n);
-    if (last) renderResult(); else renderExtra(calc());
+    var res = parseYears(this.value);
+    this.classList.toggle('bad', !res.ok && !res.empty);
+    if (res.ok){ state.extra.years = res.v; }
+    else if (res.empty){ state.extra.years = null; }
+    else { return; }   /* 잘못된 입력은 상태를 바꾸지 않는다: "3abc5"가 35년이 되지 않게 */
+    renderResult();
   });
   $('years').addEventListener('blur', function(){
-    if (state.extra.years === '') this.value = '';
-    else this.value = state.extra.years;
+    this.classList.remove('bad');
+    this.value = (state.extra.years > 0) ? String(state.extra.years) : '';
+    renderResult();
   });
 
   /* 슬라이더: 결과를 실시간으로 다시 계산 */
@@ -1858,10 +1955,11 @@
       return;
     }
     if (step === 's2'){
-      /* 항목별 합계를 그대로 두고 넘어가면 고정비/변동비 구분을 유지한다. */
+      /* 항목별 합계를 그대로 두고 넘아가면 고정비/변동비 구분을 유지한다. */
       if (state.mode === 'detail'){
         var keep = parseMoney($('cost').value, MAX_COST_MAN);
-        if (keep.ok && Math.abs(keep.won - detailParts().total) < 1000){
+        var keepTotal = detailParts().total;
+        if (keep.ok && keepTotal >= MIN_COST_WON && Math.abs(keep.won - keepTotal) < 1000){
           show('s3');
           return;
         }
@@ -1889,18 +1987,32 @@
       }
       state.mode = 'detail';
       state.monthlyWon = detailParts().total;
+      detailSnapshot = null;
       $('ckWarn').hidden = true;
       if (detailReturn === 's4'){
         detailReturn = 's2';
         renderResult();
         show('s4');
       } else {
+        detailReturn = 's2';
         show('s2');
       }
       return;
     }
     if (step === 's3'){
-      if (!(costWon() > 0)){ toast('한 달 생활비를 먼저 넣어 주세요'); show('s2'); return; }
+      /* 계산 직전 재검증: 필수 항목·직접 입력 하한을 다시 본다(우회 차단) */
+      if (state.mode === 'detail'){
+        var de = validateDetail();
+        if (de.length){
+          renderWarn(de);
+          toast('생활비 항목을 다시 확인해 주세요');
+          detailReturn = 's2';
+          detailSnapshot = { chk:cloneChk(), mode:state.mode, monthlyWon:state.monthlyWon };
+          show('s2d');
+          return;
+        }
+      }
+      if (!(costWon() >= MIN_COST_WON)){ toast('한 달 생활비를 10만원 이상으로 넣어 주세요'); show('s2'); return; }
       if (state.cashWon == null){ toast('지금 쓸 수 있는 돈을 넣어 주세요'); show('s1'); return; }
       renderResult();
       show('s4');
@@ -1910,6 +2022,7 @@
   $('btnCta').addEventListener('click', next);
 
   $('btnBack').addEventListener('click', function(){
+    if (step === 's2d'){ cancelDetail(); return; }   /* 항목별에서 뒤로 = 편집 취소 */
     var back = (STEP_INFO[step] || {}).back;
     if (!back) return;
     show(back);
@@ -1920,6 +2033,16 @@
   window.addEventListener('popstate', function(e){
     var id = (e.state && e.state.quit) || 's1';
     if (!STEP_INFO[id]) id = 's1';
+    if (step === 's2d' && id !== 's2d' && detailSnapshot){
+      /* 브라우저 뒤로 가기로 항목별 화면을 떠나면 편집을 취소로 본다 */
+      applyChk(detailSnapshot.chk);
+      state.mode = detailSnapshot.mode;
+      state.monthlyWon = detailSnapshot.monthlyWon;
+      detailSnapshot = null;
+      detailReturn = 's2';
+      renderCustomSubs();
+      refreshDetail();
+    }
     show(id, false);
     if (id === 's4') renderResult();
   });
@@ -1941,10 +2064,12 @@
   show('s1', false);
 
   window.__QUIT__ = {
-    version: 'v4',
+    version: 'v4.1',
     state: state,
     chk: chk,
     parseMoney: parseMoney,
+    parseYears: parseYears,
+    manText: manText,
     dur: dur,
     daysOf: daysOf,
     wonText: wonText,
@@ -1962,6 +2087,10 @@
     buildCard: buildCard,
     shareText: shareText,
     show: show,
+    validateDetail: validateDetail,
+    enterDetail: enterDetail,
+    cancelDetail: cancelDetail,
+    detailState: function(){ return { ret:detailReturn, editing:!!detailSnapshot }; },
     step: function(){ return step; },
     setCut: function(v){ state.cut = Math.max(0, Math.min(CUT_MAX, Math.round(Number(v) || 0))); renderResult(); },
     setMode: function(m){ state.mode = m; }
